@@ -8,6 +8,13 @@ from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
 
+class HealthCheckView(APIView):
+    """Simple endpoint to keep the Render instance alive via UptimeRobot or cron-job.org."""
+
+    def get(self, request):
+        return Response({'status': 'healthy'}, status=status.HTTP_200_OK)
+
+
 class ContactThrottle(AnonRateThrottle):
     """Limits unauthenticated contact form submissions to 3 per hour per IP address."""
 
@@ -67,6 +74,7 @@ class ResumeDownloadView(APIView):
         )
 
         if os.path.exists(resume_path):
+            # Passing the file path directly lets Django/FileResponse open & close the stream automatically
             return FileResponse(
                 open(resume_path, 'rb'),
                 content_type='application/pdf',
